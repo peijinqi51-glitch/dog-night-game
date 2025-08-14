@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小狗的夜晚</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background-color: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .game-container {
+            position: relative;
+            width: 400px;
+            height: 500px;
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            padding: 20px;
+            text-align: center;
+        }
+
+        .screen {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+            transition: opacity 0.5s;
+        }
+
+        .title {
+            font-size: 24px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .btn {
+            background-color: #333;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+        }
+
+        .dog {
+            width: 150px;
+            height: 150px;
+            margin-bottom: 30px;
+        }
+
+        .house {
+            width: 300px;
+            height: 200px;
+            margin-bottom: 30px;
+        }
+
+        .option {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .text-box {
+            background-color: #f0f0f0;
+            border-radius: 15px;
+            padding: 15px;
+            margin: 15px 0;
+            font-size: 16px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .sleeping-dog {
+            width: 120px;
+            height: 120px;
+            margin-bottom: 20px;
+        }
+
+        .scene {
+            width: 250px;
+            height: 180px;
+            margin-bottom: 20px;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes wag {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(5deg); }
+            75% { transform: rotate(-5deg); }
+        }
+
+        @keyframes sleep {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .blinking {
+            animation: blink 2s infinite;
+        }
+
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .wagging {
+            animation: wag 0.5s ease-in-out infinite;
+        }
+
+        .sleeping {
+            animation: sleep 2s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="screen" id="start-screen">
+            <svg class="dog wagging" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50" cy="40" r="25" fill="none" stroke="black" stroke-width="2" stroke-linecap="round"/>
+                <path d="M30 20 Q35 10 40 20" fill="none" stroke="black" stroke-width="2" stroke-linecap="round"/>
+                <path d="M60 20 Q65 10 70 20" fill="none" stroke="black" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="40" cy="35" r="3" fill="black"/>
+                <circle cx="60" cy="35" r="3" fill="black"/>
+                <circle cx="50" cy="45" r="2" fill="black"/>
+                <path d="M45 50 Q50 60 55 50" stroke="black" stroke-width="2" fill="none" stroke-linecap="round"/>
+                <ellipse cx="50" cy="80" rx="25" ry="20" fill="none" stroke="black" stroke-width="2" stroke-linecap="round"/>
+                <path d="M30 70 L25 90" stroke="black" stroke-width="2" stroke-linecap="round"/>
+                <path d="M40 75 L35 95" stroke="black" stroke-width="2" stroke-linecap="round"/>
+                <path d="M60 75 L65 95" stroke="black" stroke-width="2" stroke-linecap="round"/>
+                <path d="M70 70 L75 90" stroke="black" stroke-width="2" stroke-linecap="round"/>
+                <path d="M70 60 Q80 65 75 50" stroke="black" stroke-width="2" fill="none" stroke-linecap="round"/>
+            </svg>
+            <div class="title">小狗的夜晚</div>
+            <div class="text-box">今天的小狗会做什么呢？</div>
+            <button class="btn floating" id="start-btn">开始游戏</button>
+        </div>
+
+        <div class="screen hidden" id="game-screen">
+            <svg class="house" viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+                <rect x="30" y="50" width="140" height="100" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" rx="5"/>
+                <polygon points="30,50 100,10 170,50" fill="none" stroke="black" stroke-width="2" stroke-linecap="round"/>
+                <rect x="80" y="100" width="40" height="50" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" rx="2"/>
+                <circle cx="85" cy="125" r="2" fill="black"/>
+                <rect x="120" y="70" width="40" height="30" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" rx="2"/>
+                <line x1="140" y1="70" x2="140" y2="100" stroke="black" stroke-width="2" stroke-linecap="round"/>
+                <line x1="120" y1="85" x2="160" y2="85" stroke="black" stroke-width="2" stroke-linecap="round"/>
+                <rect x="40" y="70" width="30" height="20" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" rx="2"/>
+                <line x1="45" y1="75" x2="65" y2="75" stroke="black" stroke-width="1" stroke-linecap="round"/>
+                <line x1="45" y1="80" x2="65" y2="80" stroke="black" stroke-width="1" stroke-linecap="round"/>
+                <line x1="45" y1="85" x2="65" y2="85" stroke="black" stroke-width="1" stroke-linecap="round"/>
+                <rect x="110" y="110" width="50" height="30" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" rx="2"/>
+                <line x1="110" y1="120" x2="160" y2="120" stroke="black" stroke-width="1" stroke-linecap="round"/>
+                <line x1="110" y1="125" x2="160" y2="125" stroke="black" stroke-width="1" stroke-linecap="round"/>
+                <line x1="110" y1="130" x2="160" y2="130" stroke="black" stroke-width="1" stroke-linecap="round"/>
+                <circle cx="60" cy="90" r="15" fill="none" stroke="black" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="55" cy="85" r="2" fill="black"/>
+                <circle cx="65" cy="85" r="2" fill="black"/>
+                <path d="M55 95 Q60 100 65 95" stroke="black" stroke-width="2" fill="none" stroke-linecap="round"/>
+            </svg>
+
+            <div class="text-box">小狗在家里，它想做什么？</div>
+            <div class="option">
+                <button class="btn" id="tv-btn">1. 看电视</button>
+                <button class="btn" id="sleep-btn">2. 去睡觉</button>
+            </div>
+        </div>
+
+        <div class="screen hidden" id="tv-end-screen">
+            <svg class="sleeping-dog sleeping" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"></svg>
+            <svg class="scene blinking" viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg"></svg>
+            <div class="text-box">电视节目太无聊了...小狗昏昏欲睡...</div>
+            <div class="text-box">Zzz... Zzz...</div>
+            <div class="text-box">晚安</div>
+            <button class="btn floating" id="tv-restart-btn">再玩一次</button>
+        </div>
+
+        <div class="screen hidden" id="sleep-end-screen">
+            <svg class="sleeping-dog sleeping" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"></svg>
+            <svg class="scene" viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg"></svg>
+            <div class="text-box">小狗躺在床上，想起了白天...</div>
+            <div class="text-box">另一只小狗送给它一朵花...</div>
+            <div class="text-box">૮´͈ ᗜ `͈ ა♡</div>
+            <div class="text-box">Zzz... Zzz...</div>
+            <div class="text-box">晚安</div>
+            <button class="btn floating" id="sleep-restart-btn">再玩一次</button>
+        </div>
+    </div>
+    <script>
+        const startScreen = document.getElementById('start-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const tvEndScreen = document.getElementById('tv-end-screen');
+        const sleepEndScreen = document.getElementById('sleep-end-screen');
+        const startBtn = document.getElementById('start-btn');
+        const tvBtn = document.getElementById('tv-btn');
+        const sleepBtn = document.getElementById('sleep-btn');
+        const tvRestartBtn = document.getElementById('tv-restart-btn');
+        const sleepRestartBtn = document.getElementById('sleep-restart-btn');
+
+        startBtn.addEventListener('click', () => {
+            startScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+        });
+
+        tvBtn.addEventListener('click', () => {
+            gameScreen.classList.add('hidden');
+            tvEndScreen.classList.remove('hidden');
+        });
+
+        sleepBtn.addEventListener('click', () => {
+            gameScreen.classList.add('hidden');
+            sleepEndScreen.classList.remove('hidden');
+        });
+
+        tvRestartBtn.addEventListener('click', () => {
+            tvEndScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+        });
+
+        sleepRestartBtn.addEventListener('click', () => {
+            sleepEndScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+        });
+    </script>
+</body>
+</html>
